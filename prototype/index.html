@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海龟汤与趣味答题 - 原型展示</title>
+    <style>
+        /* 全局样式重置 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f0f2f5;
+            padding: 20px;
+        }
+        
+        /* 页面标题 */
+        .page-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #323233;
+            margin-bottom: 30px;
+        }
+        
+        /* 页面容器 */
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        
+        /* iPhone 15 Pro 模拟器样式 */
+        .iphone-simulator {
+            width: 430px;
+            height: 932px;
+            background-color: #000;
+            border-radius: 60px;
+            padding: 20px;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* 屏幕样式 */
+        .iphone-screen {
+            width: 100%;
+            height: 100%;
+            background-color: #f5f5f5;
+            border-radius: 48px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* 刘海区域 */
+        .iphone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 34px;
+            background-color: #000;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            z-index: 10;
+        }
+        
+        /* iframe 样式 */
+        .screen-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: white;
+        }
+        
+        /* 页面标签 */
+        .page-label {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #606266;
+        }
+        
+        /* 底部导航栏模拟 */
+        .nav-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #ebedf0;
+            z-index: 100;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 12px;
+            color: #909399;
+            cursor: pointer;
+        }
+        
+        .nav-item.active {
+            color: #1989fa;
+        }
+        
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 2px;
+            background-color: #909399;
+            border-radius: 4px;
+        }
+        
+        .nav-item.active .nav-icon {
+            background-color: #1989fa;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="page-title">海龟汤与趣味答题 - 原型展示</h1>
+    
+    <div class="container">
+        <!-- 海龟汤界面 -->
+        <div>
+            <div class="iphone-simulator">
+                <div class="iphone-screen">
+                    <div class="iphone-notch"></div>
+                    <iframe src="turtle_soup.html" class="screen-iframe" title="海龟汤界面"></iframe>
+                    <div class="nav-bar">
+                        <div class="nav-item active">
+                            <div class="nav-icon"></div>
+                            <span>海龟汤</span>
+                        </div>
+                        <div class="nav-item">
+                            <div class="nav-icon"></div>
+                            <span>趣味答题</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-label">海龟汤界面</div>
+        </div>
+        
+        <!-- 趣味答题界面 -->
+        <div>
+            <div class="iphone-simulator">
+                <div class="iphone-screen">
+                    <div class="iphone-notch"></div>
+                    <iframe src="quiz.html" class="screen-iframe" title="趣味答题界面"></iframe>
+                    <div class="nav-bar">
+                        <div class="nav-item">
+                            <div class="nav-icon"></div>
+                            <span>海龟汤</span>
+                        </div>
+                        <div class="nav-item active">
+                            <div class="nav-icon"></div>
+                            <span>趣味答题</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="page-label">趣味答题界面</div>
+        </div>
+    </div>
+</body>
+</html>

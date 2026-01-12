@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>趣味答题</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vant@4/lib/index.css">
+    <style>
+        /* 模拟iPhone 15 Pro屏幕 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        /* 卡片样式 */
+        .card {
+            background-color: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 题目样式 */
+        .question {
+            font-size: 18px;
+            font-weight: 500;
+            color: #323233;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+        
+        /* 选项样式 */
+        .option {
+            background-color: #f5f7fa;
+            border: 2px solid #e4e7ed;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+        
+        .option:hover {
+            background-color: #ecf5ff;
+            border-color: #c6e2ff;
+        }
+        
+        .option.selected {
+            border-color: #1989fa;
+            background-color: #ecf5ff;
+        }
+        
+        .option.correct {
+            border-color: #67c23a;
+            background-color: #f0f9eb;
+        }
+        
+        .option.wrong {
+            border-color: #f56c6c;
+            background-color: #fef0f0;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 24px;
+            border-radius: 24px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            outline: none;
+        }
+        
+        .btn-primary {
+            background-color: #1989fa;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #076be6;
+        }
+        
+        .btn-default {
+            background-color: #f5f7fa;
+            color: #606266;
+            border: 1px solid #dcdfe6;
+        }
+        
+        .btn-default:hover {
+            background-color: #ecf5ff;
+            border-color: #c6e2ff;
+        }
+        
+        .btn-disabled {
+            background-color: #f5f7fa;
+            color: #c0c4cc;
+            cursor: not-allowed;
+        }
+        
+        /* 解释样式 */
+        .explanation {
+            background-color: #f5f7fa;
+            border-radius: 12px;
+            padding: 16px;
+            margin: 20px 0;
+            font-size: 14px;
+            color: #606266;
+            line-height: 1.5;
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+        
+        .loading::after {
+            content: '';
+            width: 24px;
+            height: 24px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #1989fa;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col p-4">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-sm px-4 py-3 flex items-center justify-center border-b rounded-t-lg mb-4">
+        <h1 class="text-lg font-bold text-gray-800">趣味答题</h1>
+    </header>
+    
+    <!-- 答题内容区域 -->
+    <main class="flex-1">
+        <div class="card" id="quiz-content">
+            <!-- 题目 -->
+            <div class="question" id="question">
+                这是一个示例题目，请问以下哪个选项是正确的？
+            </div>
+            
+            <!-- 选项 -->
+            <div class="options">
+                <div class="option" data-option="A">A. 选项一</div>
+                <div class="option" data-option="B">B. 选项二</div>
+                <div class="option" data-option="C">C. 选项三</div>
+                <div class="option" data-option="D">D. 选项四</div>
+            </div>
+            
+            <!-- 解释 -->
+            <div class="explanation" id="explanation" style="display: none;">
+                这是题目的详细解释，帮助你理解为什么某个选项是正确的。
+            </div>
+        </div>
+    </main>
+    
+    <!-- 操作按钮 -->
+    <footer class="flex gap-3 py-4">
+        <button class="btn btn-default flex-1" id="show-explanation" disabled>查看解释</button>
+        <button class="btn btn-primary flex-1" id="next-question">下一题</button>
+    </footer>
+    
+    <script>
+        // 游戏状态管理
+        let isAnswered = false;
+        let correctAnswer = 'C'; // 示例正确答案
+        
+        // DOM元素
+        const quizContent = document.getElementById('quiz-content');
+        const question = document.getElementById('question');
+        const options = document.querySelectorAll('.option');
+        const explanation = document.getElementById('explanation');
+        const showExplanationBtn = document.getElementById('show-explanation');
+        const nextQuestionBtn = document.getElementById('next-question');
+        
+        // 模拟题目数据
+        const questions = [
+            {
+                question: '海龟汤的起源是什么？',
+                options: [
+                    'A. 来源于一道名为海龟汤的菜肴',
+                    'B. 源自日本的推理游戏',
+                    'C. 由美国传入的猜谜游戏',
+                    'D. 古代中国的民间故事'
+                ],
+                correct: 'A',
+                explanation: '海龟汤游戏起源于一道名为海龟汤的菜肴，这道菜的故事成为了第一个海龟汤谜题。'
+            },
+            {
+                question: '以下哪种动物没有牙齿？',
+                options: [
+                    'A. 鲨鱼',
+                    'B. 鸡',
+                    'C. 大象',
+                    'D. 海豚'
+                ],
+                correct: 'B',
+                explanation: '鸡属于鸟类，没有牙齿，它们通过砂囊磨碎食物。'
+            },
+            {
+                question: '世界上最大的海洋是？',
+                options: [
+                    'A. 大西洋',
+                    'B. 太平洋',
+                    'C. 印度洋',
+                    'D. 北冰洋'
+                ],
+                correct: 'B',
+                explanation: '太平洋是世界上最大、最深、边缘海和岛屿最多的大洋，总面积约18134.4万平方公里。'
+            }
+        ];
+        
+        let currentQuestionIndex = 0;
+        
+        // 加载题目
+        function loadQuestion(index) {
+            isAnswered = false;
+            showExplanationBtn.disabled = true;
+            explanation.style.display = 'none';
+            
+            const q = questions[index];
+            question.textContent = q.question;
+            
+            options.forEach((option, i) => {
+                option.textContent = q.options[i];
+                option.className = 'option';
+                option.dataset.option = q.options[i][0];
+            });
+            
+            correctAnswer = q.correct;
+        }
+        
+        // 选择选项
+        options.forEach(option => {
+            option.addEventListener('click', () => {
+                if (!isAnswered) {
+                    isAnswered = true;
+                    const selectedOption = option.dataset.option;
+                    
+                    // 标记选项状态
+                    options.forEach(opt => {
+                        const optValue = opt.dataset.option;
+                        if (optValue === correctAnswer) {
+                            opt.classList.add('correct');
+                        } else if (optValue === selectedOption) {
+                            opt.classList.add('wrong');
+                        }
+                        opt.classList.add('selected');
+                    });
+                    
+                    // 启用查看解释按钮
+                    showExplanationBtn.disabled = false;
+                }
+            });
+        });
+        
+        // 查看解释
+        showExplanationBtn.addEventListener('click', () => {
+            explanation.textContent = questions[currentQuestionIndex].explanation;
+            explanation.style.display = 'block';
+        });
+        
+        // 下一题
+        nextQuestionBtn.addEventListener('click', () => {
+            currentQuestionIndex = (currentQuestionIndex + 1) % questions.length;
+            loadQuestion(currentQuestionIndex);
+        });
+        
+        // 初始化加载第一题
+        loadQuestion(0);
+    </script>
+</body>
+</html>

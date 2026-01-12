@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>海龟汤</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vant@4/lib/index.css">
+    <style>
+        /* 模拟iPhone 15 Pro屏幕 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        /* 聊天气泡样式 */
+        .chat-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+        
+        .user-bubble {
+            background-color: #1989fa;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 6px;
+        }
+        
+        .system-bubble {
+            background-color: white;
+            color: #323233;
+            margin-right: auto;
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        /* 输入框样式 */
+        .input-area {
+            background-color: white;
+            padding: 12px;
+            border-top: 1px solid #ebedf0;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: #1989fa;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #076be6;
+        }
+        
+        .btn-default {
+            background-color: #f2f3f5;
+            color: #323233;
+        }
+        
+        .btn-default:hover {
+            background-color: #e5e6eb;
+        }
+        
+        .btn-disabled {
+            background-color: #f2f3f5;
+            color: #c8c9cc;
+            cursor: not-allowed;
+        }
+        
+        /* 加载动画 */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .loading::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #1989fa;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col">
+    <!-- 顶部导航 -->
+    <header class="bg-white shadow-sm px-4 py-3 flex items-center justify-center border-b">
+        <h1 class="text-lg font-bold text-gray-800">海龟汤</h1>
+    </header>
+    
+    <!-- 聊天内容区域 -->
+    <main class="flex-1 overflow-y-auto p-4" id="chat-content">
+        <div class="system-bubble chat-bubble">
+            欢迎来到海龟汤游戏！点击下方「开始游戏」按钮开始你的推理之旅。
+        </div>
+    </main>
+    
+    <!-- 输入区域 -->
+    <footer class="input-area">
+        <div class="flex items-center mb-3 gap-2 flex-wrap">
+            <button class="btn btn-primary" id="start-game">开始游戏</button>
+            <button class="btn btn-default" id="end-game">结束游戏</button>
+        </div>
+        
+        <div class="flex items-center gap-2">
+            <input 
+                type="text" 
+                placeholder="请输入你的问题或猜测..." 
+                class="flex-1 px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed" 
+                id="message-input" 
+                disabled
+            >
+            <button class="btn btn-primary" id="send-btn" disabled>发送</button>
+        </div>
+    </footer>
+    
+    <script>
+        // 游戏状态管理
+        let isGameStarted = false;
+        
+        // DOM元素
+        const chatContent = document.getElementById('chat-content');
+        const messageInput = document.getElementById('message-input');
+        const sendBtn = document.getElementById('send-btn');
+        const startGameBtn = document.getElementById('start-game');
+        const endGameBtn = document.getElementById('end-game');
+        
+        // 添加消息到聊天区域
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `${isUser ? 'user-bubble' : 'system-bubble'} chat-bubble`;
+            messageDiv.textContent = content;
+            chatContent.appendChild(messageDiv);
+            chatContent.scrollTop = chatContent.scrollHeight;
+        }
+        
+        // 显示加载状态
+        function showLoading() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'loading';
+            loadingDiv.id = 'loading';
+            chatContent.appendChild(loadingDiv);
+            chatContent.scrollTop = chatContent.scrollHeight;
+        }
+        
+        // 隐藏加载状态
+        function hideLoading() {
+            const loadingDiv = document.getElementById('loading');
+            if (loadingDiv) {
+                loadingDiv.remove();
+            }
+        }
+        
+        // 开始游戏
+        startGameBtn.addEventListener('click', () => {
+            if (!isGameStarted) {
+                isGameStarted = true;
+                messageInput.disabled = false;
+                sendBtn.disabled = false;
+                
+                showLoading();
+                
+                // 模拟API调用延迟
+                setTimeout(() => {
+                    hideLoading();
+                    addMessage('游戏开始！这是一个关于海龟汤的故事...');
+                }, 1000);
+            }
+        });
+        
+        // 结束游戏
+        endGameBtn.addEventListener('click', () => {
+            isGameStarted = false;
+            messageInput.disabled = true;
+            sendBtn.disabled = true;
+            chatContent.innerHTML = '';
+            addMessage('欢迎来到海龟汤游戏！点击下方「开始游戏」按钮开始你的推理之旅。');
+        });
+        
+        // 发送消息
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (message && isGameStarted) {
+                addMessage(message, true);
+                messageInput.value = '';
+                
+                showLoading();
+                
+                // 模拟API调用延迟
+                setTimeout(() => {
+                    hideLoading();
+                    const responses = [
+                        '是的',
+                        '不是',
+                        '与此无关',
+                        '请再仔细想想',
+                        '你接近真相了',
+                        '这个问题很关键'
+                    ];
+                    const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                    addMessage(randomResponse);
+                }, 1000);
+            }
+        }
+        
+        // 发送按钮点击事件
+        sendBtn.addEventListener('click', sendMessage);
+        
+        // 回车发送消息
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
