@@ -188,9 +188,6 @@ const handleKeyPress = (e: KeyboardEvent) => {
 
 <template>
   <div class="turtle-soup-container">
-    <!-- 顶部导航 -->
-    <van-nav-bar title="海龟汤" fixed />
-    
     <!-- 聊天内容区域 -->
     <main class="chat-content" ref="chatContentRef">
       <div 
@@ -254,14 +251,13 @@ const handleKeyPress = (e: KeyboardEvent) => {
   display: flex;
   flex-direction: column;
   background-color: #f5f5f5;
-  padding-bottom: 50px; /* 为底部导航栏留出空间 */
 }
 
 /* 聊天内容区域 */
 .chat-content {
   flex: 1;
   overflow-y: auto;
-  padding: 60px 16px 16px; /* 为顶部导航栏留出空间 */
+  padding: 80px 16px 16px; /* 为顶部导航栏留出空间 */
   display: flex;
   flex-direction: column;
 }

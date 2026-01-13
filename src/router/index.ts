@@ -4,6 +4,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 // 注意：这里使用动态导入，实现路由懒加载
 const TurtleSoup = () => import('../views/TurtleSoup.vue');
 const Quiz = () => import('../views/Quiz.vue');
+const Category = () => import('../views/Category.vue');
 
 // 路由配置
 const routes = [
@@ -21,12 +22,21 @@ const routes = [
     },
   },
   {
+    path: '/category',
+    name: 'Category',
+    component: Category,
+    meta: {
+      title: '功能分类',
+      tabbarIndex: 1,
+    },
+  },
+  {
     path: '/quiz',
     name: 'Quiz',
     component: Quiz,
     meta: {
       title: '趣味答题',
-      tabbarIndex: 1,
+      tabbarIndex: 2,
     },
   },
 ];

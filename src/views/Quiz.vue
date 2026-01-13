@@ -121,9 +121,6 @@ onMounted(() => {
 
 <template>
   <div class="quiz-container">
-    <!-- 顶部导航 -->
-    <van-nav-bar title="JavaScript趣味答题" fixed />
-    
     <!-- 答题内容区域 -->
     <main class="quiz-content">
       <div class="card">
@@ -200,14 +197,13 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   background-color: #f5f5f5;
-  padding-bottom: 50px; /* 为底部导航栏留出空间 */
 }
 
 /* 答题内容区域 */
 .quiz-content {
   flex: 1;
   overflow-y: auto;
-  padding: 60px 16px 16px; /* 为顶部导航栏留出空间 */
+  padding: 80px 16px 16px; /* 为顶部导航栏留出空间 */
 }
 
 /* 卡片样式 */
