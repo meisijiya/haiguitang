@@ -8,7 +8,9 @@ import CustomNavBar from './components/CustomNavBar.vue'
     <CustomNavBar />
     
     <!-- 路由出口 -->
-    <router-view />
+    <div class="router-view-container">
+      <router-view />
+    </div>
   </div>
 </template>
 
@@ -22,6 +24,13 @@ import CustomNavBar from './components/CustomNavBar.vue'
   display: flex;
   flex-direction: column;
   background-color: #f5f5f5;
+}
+
+/* 路由出口样式 */
+.router-view-container {
+  flex: 1;
+  overflow-y: auto;
+  padding-top: 50px; /* 为顶部导航栏留出空间 */
 }
 </style>
 

@@ -5,6 +5,7 @@ import { createRouter, createWebHistory } from 'vue-router';
 const TurtleSoup = () => import('../views/TurtleSoup.vue');
 const Quiz = () => import('../views/Quiz.vue');
 const Category = () => import('../views/Category.vue');
+const MyPage = () => import('../views/MyPage.vue');
 
 // 路由配置
 const routes = [
@@ -31,12 +32,21 @@ const routes = [
     },
   },
   {
+    path: '/my',
+    name: 'MyPage',
+    component: MyPage,
+    meta: {
+      title: '我的',
+      tabbarIndex: 2,
+    },
+  },
+  {
     path: '/quiz',
     name: 'Quiz',
     component: Quiz,
     meta: {
       title: '趣味答题',
-      tabbarIndex: 2,
+      tabbarIndex: 3,
     },
   },
 ];

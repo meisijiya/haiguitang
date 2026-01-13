@@ -23,6 +23,9 @@ onMounted(() => {
       <van-tabbar-item name="category" icon="apps-o" to="/category">
         分类
       </van-tabbar-item>
+      <van-tabbar-item name="MyPage" icon="user-o" to="/my">
+        我的
+      </van-tabbar-item>
     </van-tabbar>
   </div>
 </template>

@@ -3,7 +3,6 @@ import { ref, nextTick } from 'vue'
 import { request } from '../utils/axios'
 import { showToast } from 'vant'
 import { showDialog } from 'vant'
-
 // 生成UUID的函数
 const generateUUID = () => {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -31,6 +30,17 @@ const messageInput = ref('')
 const sendBtnDisabled = ref(true)
 const inputDisabled = ref(true)
 const gameId = ref('')
+// 游戏类别选择
+const selectedCategory = ref<string>('')
+const showCategoryDialog = ref(false)
+const categoryOptions = [
+  { value: '恐怖悬疑', label: '恐怖悬疑' },
+  { value: '日常搞笑', label: '日常搞笑' },
+  { value: '都市传说', label: '都市传说' },
+  { value: '科幻奇幻', label: '科幻奇幻' },
+  { value: '历史人文', label: '历史人文' },
+  { value: '脑洞创意', label: '脑洞创意' }
+]
 
 // 聊天内容滚动到底部
 const chatContentRef = ref<HTMLElement | null>(null)
@@ -52,19 +62,31 @@ const addMessage = (content: string, isUser: boolean = false) => {
   scrollToBottom()
 }
 
-// 开始游戏
-const startGame = async () => {
+// 处理类别选择
+const handleCategorySelect = (category: string) => {
+  selectedCategory.value = category
+  showCategoryDialog.value = false
+  startGameWithCategory()
+}
+
+// 开始游戏（带类别）
+const startGameWithCategory = async () => {
   try {
     isGameStarted.value = true
     sendBtnDisabled.value = false
     inputDisabled.value = false
     gameId.value = generateUUID()
-    // 调用API获取海龟汤题目
-    const response = await request.get<any>( '/webhook/haiguitang', {
+    
+    // 添加用户选择的类别信息到聊天记录
+    addMessage(`你选择了${selectedCategory.value}类别，游戏开始！`)
+    
+    // 调用API获取海龟汤题目，包含游戏类别
+    const response = await request.get<any>('/webhook/haiguitang', {
       params: {
         type: 'haiguitang',
         id: gameId.value,
-        chat: '开始游戏'
+        chat: `开始游戏`,
+        tang_type: selectedCategory.value
       }
     })
     
@@ -83,6 +105,12 @@ const startGame = async () => {
     sendBtnDisabled.value = true
     inputDisabled.value = true
   }
+}
+
+// 开始游戏
+const startGame = () => {
+  // 显示游戏类别选择弹窗
+  showCategoryDialog.value = true
 }
 
 // 结束游戏
@@ -238,6 +266,27 @@ const handleKeyPress = (e: KeyboardEvent) => {
         </van-button>
       </div>
     </footer>
+    
+    <!-- 游戏类别选择弹窗 -->
+    <van-dialog
+      v-model:show="showCategoryDialog"
+      title="选择游戏类别"
+      :show-cancel-button="true"
+      :show-confirm-button="false"
+      cancel-button-text="取消"
+      :close-on-click-overlay="true"
+    >
+      <div class="category-selector">
+        <div 
+          v-for="option in categoryOptions" 
+          :key="option.value"
+          class="category-option"
+          @click="handleCategorySelect(option.value)"
+        >
+          {{ option.label }}
+        </div>
+      </div>
+    </van-dialog>
   </div>
 </template>
 
@@ -330,5 +379,39 @@ const handleKeyPress = (e: KeyboardEvent) => {
 .input-group .van-button {
   border-radius: 20px;
   padding: 10px 24px;
+}
+
+/* 游戏类别选择弹窗样式 */
+.category-selector {
+  padding: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.category-option {
+  background-color: #f5f7fa;
+  padding: 12px 20px;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  border: 1px solid #e4e7ed;
+  font-size: 16px;
+  color: #504544;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.category-option:hover {
+  background-color: #ecf5ff;
+  border-color: #c6e2ff;
+  color: #1989fa;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.category-option:active {
+  background-color: #d9ecff;
+  transform: translateY(0);
 }
 </style>
