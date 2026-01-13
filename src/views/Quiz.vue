@@ -122,7 +122,7 @@ onMounted(() => {
 <template>
   <div class="quiz-container">
     <!-- 顶部导航 -->
-    <van-nav-bar title="趣味答题" fixed />
+    <van-nav-bar title="JavaScript趣味答题" fixed />
     
     <!-- 答题内容区域 -->
     <main class="quiz-content">
