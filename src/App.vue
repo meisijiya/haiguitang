@@ -1,5 +1,15 @@
 <script setup lang="ts">
 import CustomNavBar from './components/CustomNavBar.vue'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
+
+// 计算是否显示导航栏（登录和注册页面不显示）
+const isNavBarVisible = computed(() => {
+  const hiddenPaths = ['/login', '/register']
+  return !hiddenPaths.includes(route.path)
+})
 </script>
 
 <template>
@@ -8,7 +18,7 @@ import CustomNavBar from './components/CustomNavBar.vue'
     <CustomNavBar />
     
     <!-- 路由出口 -->
-    <div class="router-view-container">
+    <div class="router-view-container" :class="{ 'no-nav-padding': !isNavBarVisible }">
       <router-view />
     </div>
   </div>
@@ -31,6 +41,11 @@ import CustomNavBar from './components/CustomNavBar.vue'
   flex: 1;
   overflow-y: auto;
   padding-top: 50px; /* 为顶部导航栏留出空间 */
+}
+
+/* 导航栏隐藏时移除顶部padding */
+.router-view-container.no-nav-padding {
+  padding-top: 0;
 }
 </style>
 

@@ -3,7 +3,7 @@ import './style.css'
 import App from './App.vue'
 import router from './router'
 // 引入Vant UI组件库
-import { Button, Cell, CellGroup, NavBar, Field, Dialog, Toast, Loading, Tabbar, TabbarItem } from 'vant'
+import { Button, Cell, CellGroup, NavBar, Field, Dialog, Toast, Loading, Tabbar, TabbarItem, Form } from 'vant'
 import 'vant/lib/index.css'
 
 const app = createApp(App)
@@ -19,6 +19,7 @@ app.use(Toast)
 app.use(Loading)
 app.use(Tabbar)
 app.use(TabbarItem)
+app.use(Form)
 
 // 使用路由
 app.use(router)

@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
 const router = useRouter()
 const active = ref(route.name as string || 'turtle-soup')
+
+// 计算是否显示导航栏（登录和注册页面不显示）
+const isNavBarVisible = computed(() => {
+  const hiddenPaths = ['/login', '/register']
+  return !hiddenPaths.includes(route.path)
+})
 
 // 监听路由变化，更新active状态
 onMounted(() => {
@@ -15,7 +21,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="top-tabbar">
+  <div class="top-tabbar" v-if="isNavBarVisible">
     <van-tabbar v-model="active" route>
       <van-tabbar-item name="turtle-soup" icon="chat-o" to="/turtle-soup">
         海龟汤

@@ -1,14 +1,31 @@
 import axios from 'axios';
 import { showToast, showLoadingToast, closeToast } from 'vant';
+import router from '../router';
+import { TOKEN_KEY } from '../types/auth';
 
 // 创建axios实例
 const service = axios.create({
-  baseURL: 'http://42.193.183.187:5678',
+  baseURL: 'http://localhost:8080/api', // 根据API文档更新基础URL
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
   },
 });
+
+// 获取本地存储的token
+const getToken = (): string | null => {
+  return localStorage.getItem(TOKEN_KEY);
+};
+
+// 保存token到本地存储
+const setToken = (token: string): void => {
+  localStorage.setItem(TOKEN_KEY, token);
+};
+
+// 清除本地存储的token
+const removeToken = (): void => {
+  localStorage.removeItem(TOKEN_KEY);
+};
 
 // 请求拦截器
 service.interceptors.request.use(
@@ -19,6 +36,29 @@ service.interceptors.request.use(
       forbidClick: true,
       duration: 0,
     });
+
+    // 从本地存储获取token
+    const token = getToken();
+    
+    // 检查请求是否需要身份验证（排除登录和注册接口）
+    const isAuthRequired = !config.url?.includes('/login') && !config.url?.includes('/register');
+    
+    if (isAuthRequired) {
+      if (token) {
+        // 如果有token，添加到haiguitang请求头
+        config.headers['haiguitang'] = `${token}`;
+      } else {
+        // 如果没有token，跳转到登录页
+        router.replace('/login');
+        closeToast();
+        showToast({
+          message: '请先登录',
+          type: 'fail',
+        });
+        return Promise.reject(new Error('No token found'));
+      }
+    }
+
     return config;
   },
   (error) => {
@@ -39,8 +79,20 @@ service.interceptors.response.use(
     // 关闭加载动画
     closeToast();
     
-    // 直接返回响应数据
-    return response.data;
+    // 检查响应数据中的code字段
+    const responseData = response.data;
+    if (responseData && responseData.code === 402) {
+      // 当code=402时，清除token并跳转到登录页
+      removeToken();
+      router.replace('/login');
+      showToast({
+        message: '未授权，请重新登录',
+        type: 'fail',
+      });
+    }
+    
+    // 返回响应数据
+    return responseData;
   },
   (error) => {
     // 关闭加载动画
@@ -56,6 +108,9 @@ service.interceptors.response.use(
           break;
         case 401:
           errorMessage = '未授权，请重新登录';
+          // 清除token并跳转到登录页
+          removeToken();
+          router.replace('/login');
           break;
         case 403:
           errorMessage = '拒绝访问';
@@ -83,6 +138,13 @@ service.interceptors.response.use(
   }
 );
 
+// 导出token管理方法
+export const tokenUtils = {
+  getToken,
+  setToken,
+  removeToken,
+};
+
 // 封装请求方法
 export const request = {
   get<T = any>(url: string, config?: any): Promise<T> {
@@ -91,6 +153,10 @@ export const request = {
   
   post<T = any>(url: string, data?: any, config?: any): Promise<T> {
     return service.post(url, data, config);
+  },
+  
+  put<T = any>(url: string, data?: any, config?: any): Promise<T> {
+    return service.put(url, data, config);
   },
 };
 
