@@ -1,21 +1,8 @@
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, onMounted } from 'vue'
 import { request } from '../utils/axios'
 import { showToast } from 'vant'
 import { showDialog } from 'vant'
-// 生成UUID的函数
-const generateUUID = () => {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-    return crypto.randomUUID()
-  } else {
-    // 手动实现UUID v4生成
-    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-      const r = Math.random() * 16 | 0
-      const v = c == 'x' ? r : (r & 0x3 | 0x8)
-      return v.toString(16)
-    })
-  }
-}
 
 // 游戏状态
 const isGameStarted = ref(false)
@@ -30,16 +17,18 @@ const messageInput = ref('')
 const sendBtnDisabled = ref(true)
 const inputDisabled = ref(true)
 const gameId = ref('')
+const gameStatus = ref<number | null>(null) // 1-成功、2-失败、3-正在进行
+
 // 游戏类别选择
-const selectedCategory = ref<string>('')
+const selectedCategory = ref<number>(0)
 const showCategoryDialog = ref(false)
 const categoryOptions = [
-  { value: '恐怖悬疑', label: '恐怖悬疑' },
-  { value: '日常搞笑', label: '日常搞笑' },
-  { value: '都市传说', label: '都市传说' },
-  { value: '科幻奇幻', label: '科幻奇幻' },
-  { value: '历史人文', label: '历史人文' },
-  { value: '脑洞创意', label: '脑洞创意' }
+  { value: '1', label: '恐怖悬疑' },
+  { value: '2', label: '日常搞笑' },
+  { value: '3', label: '都市传说' },
+  { value: '4', label: '科幻奇幻' },
+  { value: '5', label: '历史人文' },
+  { value: '6', label: '脑洞创意' }
 ]
 
 // 聊天内容滚动到底部
@@ -63,39 +52,150 @@ const addMessage = (content: string, isUser: boolean = false) => {
 }
 
 // 处理类别选择
-const handleCategorySelect = (category: string) => {
+const handleCategorySelect = (category: number) => {
   selectedCategory.value = category
   showCategoryDialog.value = false
   startGameWithCategory()
 }
 
+// 保存游戏状态到本地存储
+const saveGameState = () => {
+  const gameState = {
+    isGameStarted: isGameStarted.value,
+    selectedCategory: selectedCategory.value,
+    messages: messages.value,
+    gameId: gameId.value,
+    gameStatus: gameStatus.value
+  }
+  localStorage.setItem('turtleSoupGameState', JSON.stringify(gameState))
+}
+
+// 从本地存储恢复游戏状态
+const restoreGameState = () => {
+  const savedState = localStorage.getItem('turtleSoupGameState')
+  if (savedState) {
+    try {
+      const gameState = JSON.parse(savedState)
+      isGameStarted.value = gameState.isGameStarted
+      messages.value = gameState.messages
+      gameId.value = gameState.gameId
+      gameStatus.value = gameState.gameStatus
+      
+      // 根据游戏状态设置按钮和输入框状态
+      if (isGameStarted.value) {
+        sendBtnDisabled.value = false
+        inputDisabled.value = false
+      } else {
+        sendBtnDisabled.value = true
+        inputDisabled.value = true
+      }
+      
+      // 如果游戏状态为1（成功）或2（失败），禁用输入框
+      if (gameStatus.value === 1 || gameStatus.value === 2) {
+        inputDisabled.value = true
+        sendBtnDisabled.value = true
+      }
+    } catch (error) {
+      console.error('恢复游戏状态失败:', error)
+    }
+  }
+}
+
+// 清除游戏状态
+const clearGameState = () => {
+  localStorage.removeItem('turtleSoupGameState')
+  isGameStarted.value = false
+  messages.value = [
+    {
+      id: 1,
+      content: '欢迎来到海龟汤游戏！点击下方「开始游戏」按钮开始你的推理之旅。',
+      isUser: false
+    }
+  ]
+  gameId.value = ''
+  gameStatus.value = null
+  selectedCategory.value = 0
+  sendBtnDisabled.value = true
+  inputDisabled.value = true
+  messageInput.value = ''
+  showCategoryDialog.value = false
+}
+
+// 处理后端响应
+const handleResponse = (response: any) => {
+  if (response && response.data) {
+    //如果code是402，交给全局拦截器处理
+      if (response.data.code === 402) {
+        return
+      }
+    try {
+      
+      // 解析data字段（JSON格式）
+      const data = typeof response.data === 'string' ? JSON.parse(response.data) : response.data
+      // 注意：响应中的状态字段是state而不是type，消息内容字段是data而不是message
+      const type = parseInt(data.state) // 将字符串转换为数字
+      const message = data.data
+      
+      gameStatus.value = type
+      
+      // 根据type值处理不同的游戏状态
+      if (type === 3) {
+        // 正在进行
+        addMessage(message)
+        isGameStarted.value = true
+        sendBtnDisabled.value = false
+        inputDisabled.value = false
+        saveGameState()
+      } else if (type === 1 || type === 2) {
+        // 成功或失败
+        addMessage(message)
+        inputDisabled.value = true
+        sendBtnDisabled.value = true
+        
+        // 显示游戏结束提示
+        showDialog({
+          title: type === 1 ? '游戏成功' : '游戏失败',
+          message: message,
+          confirmButtonText: '刷新界面',
+          cancelButtonText: '稍后刷新',
+          showCancelButton: true
+        }).then(() => {
+          // 点击刷新界面
+          clearGameState()
+        }).catch(() => {
+          // 点击稍后刷新，保持当前结果展示
+          saveGameState();
+          //然后启用开始按钮，禁用结束按钮和输入框
+          isGameStarted.value = false
+          sendBtnDisabled.value = true
+          inputDisabled.value = true
+        })
+      }
+    } catch (error) {
+      console.error('解析响应数据失败:', error)
+      showToast({
+        message: '请重试',
+        type: 'fail'
+      })
+    }
+  } else {
+    showToast({
+      message: '响应数据格式错误',
+      type: 'fail'
+    })
+  }
+}
+
 // 开始游戏（带类别）
 const startGameWithCategory = async () => {
   try {
-    isGameStarted.value = true
-    sendBtnDisabled.value = false
-    inputDisabled.value = false
-    gameId.value = generateUUID()
-    
-    // 添加用户选择的类别信息到聊天记录
-    addMessage(`你选择了${selectedCategory.value}类别，游戏开始！`)
-    
-    // 调用API获取海龟汤题目，包含游戏类别
-    const response = await request.get<any>('/webhook/haiguitang', {
-      params: {
-        type: 'haiguitang',
-        id: gameId.value,
-        chat: `开始游戏`,
-        tang_type: selectedCategory.value
-      }
+    // 调用startHaiguitang接口
+    const response = await request.post<any>('/haiguitang/start', {
+      type: selectedCategory.value // 根据API文档，type为0
     })
-    
-    // 解析API响应
-    if (response && response.output) {
-      addMessage(response.output)
-    } else {
-      addMessage('游戏开始！这是一个关于海龟汤的故事...')
-    }
+  
+    // 处理响应
+    handleResponse(response)
   } catch (error) {
     showToast({
       message: '获取游戏题目失败，请稍后重试',
@@ -109,52 +209,26 @@ const startGameWithCategory = async () => {
 
 // 开始游戏
 const startGame = () => {
+  //重置游戏状态
+  clearGameState()
   // 显示游戏类别选择弹窗
   showCategoryDialog.value = true
 }
 
 // 结束游戏
 const endGame = async () => {
-  isGameStarted.value = false
-  sendBtnDisabled.value = true
-  inputDisabled.value = true
-  messageInput.value = ''
-      // 调用API获取海龟汤题目
-  const response = await request.get<any>( '/webhook/haiguitang', {
-      params: {
-        type: 'haiguitang',
-        id: gameId.value,
-        chat: '告诉我答案，并结束游戏'
-      }
-    })
-  // 解析API响应
-  if (response && response.output) {
-    // addMessage(response.output)
-    // 显示弹窗提示游戏结束
-    showDialog({
-      title: '游戏结束',
-      message: response.output,
-      confirmButtonText: '确定'
-    }).then(() => {
-      // 点击确定后重置聊天记录
-      messages.value = [
-        {
-          id: 1,
-          content: '欢迎来到海龟汤游戏！点击下方「开始游戏」按钮开始你的推理之旅。',
-          isUser: false
-        }
-      ]
+  try {
+    // 调用endHaiguitang接口
+    const response = await request.post<any>('/haiguitang/end')
+    
+    // 处理响应
+    handleResponse(response)
+  } catch (error) {
+    showToast({
+      message: '结束游戏失败，请稍后重试',
+      type: 'fail'
     })
   }
-
-  // // 重置聊天记录
-  // messages.value = [
-  //   {
-  //     id: 1,
-  //     content: '欢迎来到海龟汤游戏！点击下方「开始游戏」按钮开始你的推理之旅。',
-  //     isUser: false
-  //   }
-  // ]
 }
 
 // 发送消息
@@ -168,31 +242,13 @@ const sendMessage = async () => {
   messageInput.value = ''
   
   try {
-    // 调用API获取回复
-    const response = await request.get<any>( '/webhook/haiguitang', {
-      params: {
-        type: 'haiguitang',
-        id: gameId.value,
-        chat: inputValue
-      }
+    // 调用playHaiguitang接口
+    const response = await request.post<any>('/haiguitang/playing', {
+      chat: inputValue
     })
     
-    // 解析API响应
-    if (response && response.output) {
-      addMessage(response.output)
-    } else {
-      // 如果API返回格式不符合预期，使用默认回复
-      const responses = [
-        '是的',
-        '不是',
-        '与此无关',
-        '请再仔细想想',
-        '你接近真相了',
-        '这个问题很关键'
-      ]
-      const randomResponse = responses[Math.floor(Math.random() * responses.length)] || '是的'
-      addMessage(randomResponse)
-    }
+    // 处理响应
+    handleResponse(response)
   } catch (error) {
     showToast({
       message: '获取回复失败，请稍后重试',
@@ -212,10 +268,29 @@ const handleKeyPress = (e: KeyboardEvent) => {
     sendMessage()
   }
 }
+
+// 组件挂载时恢复游戏状态
+onMounted(() => {
+  restoreGameState()
+})
 </script>
 
 <template>
   <div class="turtle-soup-container">
+    <!-- 游戏状态指示器 -->
+    <div class="game-status-indicator" v-if="gameStatus">
+      <div class="status-dot" :class="{
+        'status-success': gameStatus === 1,
+        'status-failed': gameStatus === 2,
+        'status-playing': gameStatus === 3
+      }"></div>
+      <span class="status-text">{{
+        gameStatus === 1 ? '游戏成功' :
+        gameStatus === 2 ? '游戏失败' :
+        gameStatus === 3 ? '游戏进行中' : ''
+      }}</span>
+    </div>
+    
     <!-- 聊天内容区域 -->
     <main class="chat-content" ref="chatContentRef">
       <div 
@@ -281,7 +356,7 @@ const handleKeyPress = (e: KeyboardEvent) => {
           v-for="option in categoryOptions" 
           :key="option.value"
           class="category-option"
-          @click="handleCategorySelect(option.value)"
+          @click="handleCategorySelect(Number(option.value))"
         >
           {{ option.label }}
         </div>
@@ -302,11 +377,70 @@ const handleKeyPress = (e: KeyboardEvent) => {
   background-color: #f5f5f5;
 }
 
+/* 游戏状态指示器 */
+.game-status-indicator {
+  position: fixed;
+  top: 60px;
+  left: 0;
+  right: 0;
+  background-color: white;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #ebedf0;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-success {
+  background-color: #67c23a;
+  animation: pulse 2s infinite;
+}
+
+.status-failed {
+  background-color: #f56c6c;
+  animation: pulse 2s infinite;
+}
+
+.status-playing {
+  background-color: #409eff;
+  animation: pulse 2s infinite;
+}
+
+.status-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: #323233;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
 /* 聊天内容区域 */
 .chat-content {
   flex: 1;
   overflow-y: auto;
-  padding: 80px 16px 16px; /* 为顶部导航栏留出空间 */
+  padding: 100px 16px 16px; /* 为顶部导航栏和状态指示器留出空间 */
   display: flex;
   flex-direction: column;
 }

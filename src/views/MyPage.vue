@@ -88,7 +88,11 @@ const fetchUserInfo = async () => {
     loading.value = false
   }
 }
-
+// 格式化日期
+const formatDate = (dateString: string): string => {
+  const date = new Date(dateString);
+  return date.toLocaleString('zh-CN');
+};
 // 查询统计记录
 const fetchTurtleSoupStats = async () => {
   try {
@@ -100,9 +104,9 @@ const fetchTurtleSoupStats = async () => {
       // 解析API返回的数据，根据实际数据结构调整
       const statsData = response.data || {};
       turtleSoupStats.value = {
-        total: statsData.total || 0,
-        winRate: statsData.winRate || '0%',
-        lastPlay: statsData.lastPlay || '暂无数据'
+        total: statsData.totalHaiguitang || 0,
+        winRate: statsData.totalWin || '0%',
+        lastPlay: formatDate(statsData.lastHaiguitangPlaytime || '') || '暂无数据'
       };
     } else {
       showToast({

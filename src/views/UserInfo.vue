@@ -57,6 +57,7 @@ const userInfo = ref<UserInfo>({
   id: 0,
   name: '',
   email: '',
+  avatar: '',
   createTime: '',
   loginTime: '',
 });

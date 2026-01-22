@@ -6,7 +6,7 @@ import { TOKEN_KEY } from '../types/auth';
 // 创建axios实例
 const service = axios.create({
   baseURL: 'http://localhost:8080/api', // 根据API文档更新基础URL
-  timeout: 10000,
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
   },
