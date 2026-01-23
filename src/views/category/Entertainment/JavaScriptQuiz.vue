@@ -31,12 +31,9 @@ const loadQuestion = async () => {
     showExplanationBtnDisabled.value = true
     
     // 调用API获取JS题目（使用正确的API路径和参数）
-    const response = await request.get<any>( '/webhook/haiguitang', {
-    params: {
-        type: 'awesome-js',
-        chat: ''
-      }
-    })
+    const response = await request.get<any>( '/awesome-js', {
+    
+    },'https://60s.viki.moe/v2')
     
     // 解析API响应（根据实际API响应结构，code为200表示成功）
     if (response && response.code === 200 && response.data) {

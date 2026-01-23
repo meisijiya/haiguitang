@@ -3,9 +3,19 @@ import { showToast, showLoadingToast, closeToast } from 'vant';
 import router from '../router';
 import { TOKEN_KEY } from '../types/auth';
 
+//允许外部传入baseURL
+const getBaseURLWithOverride = (overrideBaseURL?: string): string => {
+  // 如果提供了覆盖的baseURL，则使用它
+  if (overrideBaseURL) {
+    console.log('Using override baseURL:', overrideBaseURL);
+    return overrideBaseURL;
+  }
+  
+  return  'http://localhost:8080/api'; // 可以替换为getBaseURL()
+};
 // 创建axios实例
 const service = axios.create({
-  baseURL: 'http://localhost:8080/api', // 根据API文档更新基础URL
+  //baseURL: getBaseURLWithOverride(), // 根据API文档更新基础URL
   timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
@@ -29,6 +39,7 @@ const removeToken = (): void => {
 
 // 请求拦截器
 service.interceptors.request.use(
+
   (config) => {
     // 显示加载动画
     showLoadingToast({
@@ -147,16 +158,16 @@ export const tokenUtils = {
 
 // 封装请求方法
 export const request = {
-  get<T = any>(url: string, config?: any): Promise<T> {
-    return service.get(url, config);
+  get<T = any>(url: string, config?: any, overrideBaseURL?: string): Promise<T> {
+    return service.get(getBaseURLWithOverride(overrideBaseURL) + url, config);
   },
   
-  post<T = any>(url: string, data?: any, config?: any): Promise<T> {
-    return service.post(url, data, config);
+  post<T = any>(url: string, data?: any, config?: any, overrideBaseURL?: string): Promise<T> {
+    return service.post(getBaseURLWithOverride(overrideBaseURL) + url, data, config);
   },
   
-  put<T = any>(url: string, data?: any, config?: any): Promise<T> {
-    return service.put(url, data, config);
+  put<T = any>(url: string, data?: any, config?: any, overrideBaseURL?: string): Promise<T> {
+    return service.put(getBaseURLWithOverride(overrideBaseURL) + url, data, config);
   },
 };
 
