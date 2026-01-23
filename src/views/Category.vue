@@ -46,31 +46,33 @@ const categories = ref<CategoryItem[]>([
     title: '消遣娱乐类',
     icon: '🎮',
     color: '#4ECDC4',
-    description: '随机歌曲、一言、运势等娱乐内容',
+    description: '随机歌曲、一言、运势、JavaScript趣味答题等',
     type: 'entertainment'
-  },
-  {
-    id: 5,
-    title: 'JavaScript趣味答题',
-    icon: '📝',
-    color: '#9D81BA',
-    description: '测试你的JavaScript知识',
-    type: 'js-quiz'
   }
 ])
 
 // 处理分类项点击
 const handleCategoryClick = (category: CategoryItem) => {
-  if (category.type === 'js-quiz') {
-    // JavaScript趣味答题，跳转到quiz页面
-    router.push('/quiz')
-  } else {
-    // 其他分类，显示正在开发提示
-    showToast({
-      message: '当前页面正在开发',
-      type: 'success',
-      duration: 1500
-    })
+  // 根据分类类型跳转到对应的二级页面
+  switch (category.type) {
+    case 'periodic':
+      router.push('/category/periodic')
+      break
+    case 'utility':
+      router.push('/category/utility')
+      break
+    case 'hot':
+      router.push('/category/hot')
+      break
+    case 'entertainment':
+      router.push('/category/entertainment')
+      break
+    default:
+      showToast({
+        message: '当前页面正在开发',
+        type: 'success',
+        duration: 1500
+      })
   }
 }
 </script>

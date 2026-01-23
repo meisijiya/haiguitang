@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { request } from '../utils/axios'
+import { request } from '../../../utils/axios'
 import { showToast } from 'vant'
 
 // 题目数据类型定义

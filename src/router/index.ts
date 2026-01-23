@@ -4,8 +4,12 @@ import { TOKEN_KEY } from '../types/auth';
 // 定义路由组件
 // 注意：这里使用动态导入，实现路由懒加载
 const TurtleSoup = () => import('../views/TurtleSoup.vue');
-const Quiz = () => import('../views/Quiz.vue');
+const Quiz = () => import('../views/category/Entertainment/JavaScriptQuiz.vue');
 const Category = () => import('../views/Category.vue');
+const Periodic = () => import('../views/category/Periodic.vue');
+const Utility = () => import('../views/category/Utility.vue');
+const Hot = () => import('../views/category/Hot.vue');
+const Entertainment = () => import('../views/category/Entertainment.vue');
 const MyPage = () => import('../views/MyPage.vue');
 const Login = () => import('../views/Login.vue');
 const Register = () => import('../views/Register.vue');
@@ -50,12 +54,47 @@ const routes = [
     },
   },
   {
-    path: '/quiz',
+    path: '/category/periodic',
+    name: 'Periodic',
+    component: Periodic,
+    meta: {
+      title: '周期资讯类',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/utility',
+    name: 'Utility',
+    component: Utility,
+    meta: {
+      title: '实用功能类',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/hot',
+    name: 'Hot',
+    component: Hot,
+    meta: {
+      title: '热门榜单类',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/entertainment',
+    name: 'Entertainment',
+    component: Entertainment,
+    meta: {
+      title: '消遣娱乐类',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/quiz',
     name: 'Quiz',
     component: Quiz,
     meta: {
-      title: '趣味答题',
-      tabbarIndex: 3,
+      title: 'JavaScript趣味答题',
       requiresAuth: true,
     },
   },
