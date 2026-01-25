@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { request } from '../../utils/axios'
+import PageHeader from '../../components/PageHeader.vue'
 
 const router = useRouter()
 
@@ -77,47 +78,47 @@ const handleFeatureClick = async (feature: FeatureItem) => {
       duration: 1500
     })
     
-    // 调用API获取数据
-    const response = await request.get<any>(feature.apiPath)
-    
-    // 这里可以根据不同功能的响应格式进行处理
-    console.log(`${feature.title} 响应:`, response)
-    
-    // 显示获取成功提示
-    showToast({
-      message: `获取 ${feature.title} 成功`,
-      type: 'success',
-      duration: 1500
-    })
-    
-    // 这里可以根据需要跳转到详情页面或在当前页面显示数据
+    // 根据功能ID跳转到对应页面
+    switch (feature.id) {
+      case 1:
+        // 每天 60 秒读懂世界
+        router.push('/category/periodic/60s');
+        break;
+      case 2:
+        // AI 资讯快报
+        router.push('/category/periodic/ai-news');
+        break;
+      default:
+        // 其他功能：调用API获取数据
+        const response = await request.get<any>(feature.apiPath, {}, 'https://60s.viki.moe');
+        
+        // 这里可以根据不同功能的响应格式进行处理
+        console.log(`${feature.title} 响应:`, response);
+        
+        // 显示获取成功提示
+        showToast({
+          message: `获取 ${feature.title} 成功`,
+          type: 'success',
+          duration: 1500
+        });
+    }
   } catch (error) {
-    console.error(`获取 ${feature.title} 失败:`, error)
+    console.error(`获取 ${feature.title} 失败:`, error);
     showToast({
       message: `获取 ${feature.title} 失败，请稍后重试`,
       type: 'fail',
       duration: 1500
-    })
+    });
   }
 }
 
-// 返回上一页
-const goBack = () => {
-  router.back()
-}
+
 </script>
 
 <template>
   <div class="periodic-container">
-    <!-- 页面标题 -->
-    <header class="page-header">
-      <div class="back-button" @click="goBack">
-        <van-icon name="arrow-left" size="20" />
-      </div>
-      <h1>周期资讯类</h1>
-      <div class="placeholder"></div>
-    </header>
-    
+    <PageHeader title="周期资讯类" />
+
     <!-- 功能列表 -->
     <main class="feature-list">
       <div 

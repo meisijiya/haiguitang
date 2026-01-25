@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { request } from '../../../utils/axios'
+import  PageHeader  from '../../../components/PageHeader.vue'
 import { showToast } from 'vant'
 
 // 题目数据类型定义
@@ -117,7 +118,9 @@ onMounted(() => {
 </script>
 
 <template>
+  
   <div class="quiz-container">
+    <PageHeader title="JavaScript Quiz" />
     <!-- 答题内容区域 -->
     <main class="quiz-content">
       <div class="card">
@@ -200,7 +203,7 @@ onMounted(() => {
 .quiz-content {
   flex: 1;
   overflow-y: auto;
-  padding: 80px 16px 16px; /* 为顶部导航栏留出空间 */
+  padding: 30px 16px 16px; /* 为顶部导航栏留出空间 */
 }
 
 /* 卡片样式 */
@@ -317,6 +320,7 @@ onMounted(() => {
   gap: 12px;
   background-color: white;
   border-top: 1px solid #ebedf0;
+  margin-bottom: 35px; /* 添加底部边距 */
 }
 
 .button-area .van-button {

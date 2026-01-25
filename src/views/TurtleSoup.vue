@@ -268,7 +268,14 @@ const handleKeyPress = (e: KeyboardEvent) => {
     sendMessage()
   }
 }
-
+// 开始和结束按钮禁用
+const endDisabled = () => {
+  if(gameStatus.value === 3) {
+    return false
+  } else {
+    return true
+  }
+}
 // 组件挂载时恢复游戏状态
 onMounted(() => {
   restoreGameState()
@@ -311,14 +318,14 @@ onMounted(() => {
         <van-button 
           type="primary" 
           @click="startGame"
-          :disabled="isGameStarted"
+          :disabled="!endDisabled()"
         >
           开始游戏
         </van-button>
         <van-button 
           type="default" 
           @click="endGame"
-          :disabled="!isGameStarted"
+          :disabled="endDisabled()"
         >
           结束游戏
         </van-button>
@@ -375,12 +382,13 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   background-color: #f5f5f5;
+  padding-bottom: 50px; /* 为底部导航栏预留空间 */
 }
 
 /* 游戏状态指示器 */
 .game-status-indicator {
   position: fixed;
-  top: 60px;
+  top: 0px;
   left: 0;
   right: 0;
   background-color: white;
@@ -440,7 +448,7 @@ onMounted(() => {
 .chat-content {
   flex: 1;
   overflow-y: auto;
-  padding: 100px 16px 16px; /* 为顶部导航栏和状态指示器留出空间 */
+  padding: 40px 16px; 
   display: flex;
   flex-direction: column;
 }

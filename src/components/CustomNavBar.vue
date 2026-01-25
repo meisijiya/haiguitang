@@ -48,10 +48,10 @@ onMounted(() => {
 }
 
 /* 覆盖vant默认样式，确保显示在顶部 */
-:deep(.van-tabbar) {
+/* :deep(.van-tabbar) {
   position: relative;
   top: 0;
   bottom: auto;
   height: 50px;
-}
+} */
 </style>

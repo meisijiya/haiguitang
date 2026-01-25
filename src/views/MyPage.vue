@@ -372,6 +372,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   min-height: 100%;
+  padding-bottom: 50px; /* 为底部导航栏预留空间 */
 }
 
 /* 顶部个人信息区域 */

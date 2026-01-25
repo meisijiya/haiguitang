@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
-import { request } from '../../utils/axios'
+import PageHeader from '../../components/PageHeader.vue'
 
 const router = useRouter()
 
@@ -33,7 +33,6 @@ const features = ref<FeatureItem[]>([
     icon: '🎵',
     color: '#FF69B4',
     description: '随机推荐歌曲',
-    apiPath: '/v2/random-music'
   },
   {
     id: 3,
@@ -41,7 +40,6 @@ const features = ref<FeatureItem[]>([
     icon: '💬',
     color: '#4682B4',
     description: '随机语录',
-    apiPath: '/v2/one'
   },
   {
     id: 4,
@@ -49,16 +47,12 @@ const features = ref<FeatureItem[]>([
     icon: '🌟',
     color: '#FFD700',
     description: '每日运势查询',
-    apiPath: '/v2/fortune'
   }
 ])
 
 // 处理功能项点击
 const handleFeatureClick = async (feature: FeatureItem) => {
-  if (feature.routePath) {
-    // 如果有路由路径，跳转到对应页面
-    router.push(feature.routePath)
-  } else if (feature.apiPath) {
+ 
     try {
       showToast({
         message: `正在加载 ${feature.title}...`,
@@ -66,47 +60,45 @@ const handleFeatureClick = async (feature: FeatureItem) => {
         duration: 1500
       })
       
-      // 调用API获取数据
-      const response = await request.get<any>(feature.apiPath)
-      
-      // 这里可以根据不同功能的响应格式进行处理
-      console.log(`${feature.title} 响应:`, response)
-      
-      // 显示获取成功提示
-      showToast({
-        message: `获取 ${feature.title} 成功`,
-        type: 'success',
-        duration: 1500
-      })
-      
-      // 这里可以根据需要跳转到详情页面或在当前页面显示数据
+      // 根据功能ID跳转到对应页面
+      switch (feature.id) {
+        case 1:
+          // JavaScript趣味答题
+          router.push('/category/entertainment/javascript-quiz');
+          break;
+        case 2:
+          // 随机歌曲
+          router.push('/category/entertainment/random-music');
+          break;
+        case 3:
+          // 一言
+          router.push('/category/entertainment/one-word');
+          break;
+        case 4:
+          // 运势
+          router.push('/category/entertainment/fortune');
+          break;
+        default:
+          
+    
+      }
     } catch (error) {
-      console.error(`获取 ${feature.title} 失败:`, error)
+      console.error(`获取 ${feature.title} 失败:`, error);
       showToast({
         message: `获取 ${feature.title} 失败，请稍后重试`,
         type: 'fail',
         duration: 1500
-      })
+      });
     }
-  }
+  
 }
 
-// 返回上一页
-const goBack = () => {
-  router.back()
-}
+
 </script>
 
 <template>
-  <div class="entertainment-container">
-    <!-- 页面标题 -->
-    <header class="page-header">
-      <div class="back-button" @click="goBack">
-        <van-icon name="arrow-left" size="20" />
-      </div>
-      <h1>消遣娱乐类</h1>
-      <div class="placeholder"></div>
-    </header>
+  <div class="entertainment-container"> 
+    <PageHeader title="消遣娱乐类" />
     
     <!-- 功能列表 -->
     <main class="feature-list">

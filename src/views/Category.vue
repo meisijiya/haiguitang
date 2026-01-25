@@ -123,7 +123,7 @@ const handleCategoryClick = (category: CategoryItem) => {
 
 /* 页面标题 */
 .page-header {
-  padding: 80px 20px 20px;
+  padding: 20px 20px 20px;
   text-align: center;
   background-color: white;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);

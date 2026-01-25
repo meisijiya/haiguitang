@@ -7,15 +7,26 @@ const TurtleSoup = () => import('../views/TurtleSoup.vue');
 const Quiz = () => import('../views/category/Entertainment/JavaScriptQuiz.vue');
 const Category = () => import('../views/Category.vue');
 const Periodic = () => import('../views/category/Periodic.vue');
+const SixtySeconds = () => import('../views/category/Periodic/60s.vue');
+const AiNews = () => import('../views/category/Periodic/AiNews.vue');
 const Utility = () => import('../views/category/Utility.vue');
+const GoldPrice = () => import('../views/category/Utility/GoldPrice.vue');
+const GasPrice = () => import('../views/category/Utility/GasPrice.vue');
+const Weather = () => import('../views/category/Utility/Weather.vue');
 const Hot = () => import('../views/category/Hot.vue');
+const DouyinHot = () => import('../views/category/Hot/DouyinHot.vue');
+const XiaohongshuHot = () => import('../views/category/Hot/XiaohongshuHot.vue');
 const Entertainment = () => import('../views/category/Entertainment.vue');
+const RandomMusic = () => import('../views/category/Entertainment/RandomMusic.vue');
+const OneWord = () => import('../views/category/Entertainment/OneWord.vue');
+const Fortune = () => import('../views/category/Entertainment/Fortune.vue');
 const MyPage = () => import('../views/MyPage.vue');
 const Login = () => import('../views/Login.vue');
 const Register = () => import('../views/Register.vue');
 const UserInfo = () => import('../views/UserInfo.vue');
 const UserEdit = () => import('../views/UserEdit.vue');
 const PasswordEdit = () => import('../views/PasswordEdit.vue');
+const Error = () => import('../views/error.vue');
 
 // 路由配置
 const routes = [
@@ -63,11 +74,92 @@ const routes = [
     },
   },
   {
-    path: '/category/utility',
-    name: 'Utility',
-    component: Utility,
+    path: '/category/periodic/60s',
+    name: 'SixtySeconds',
+    component: SixtySeconds,
     meta: {
-      title: '实用功能类',
+      title: '每天 60 秒读懂世界',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/periodic/ai-news',
+    name: 'AiNews',
+    component: AiNews,
+    meta: {
+      title: 'AI 资讯快报',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/utility/gold-price',
+    name: 'GoldPrice',
+    component: GoldPrice,
+    meta: {
+      title: '黄金价格',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/utility/gas-price',
+    name: 'GasPrice',
+    component: GasPrice,
+    meta: {
+      title: '汽油价格',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/utility/weather',
+    name: 'Weather',
+    component: Weather,
+    meta: {
+      title: '实时天气',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/hot/douyin',
+    name: 'DouyinHot',
+    component: DouyinHot,
+    meta: {
+      title: '抖音热搜',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/hot/xiaohongshu',
+    name: 'XiaohongshuHot',
+    component: XiaohongshuHot,
+    meta: {
+      title: '小红书热点',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/entertainment/random-music',
+    name: 'RandomMusic',
+    component: RandomMusic,
+    meta: {
+      title: '随机歌曲',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/entertainment/one-word',
+    name: 'OneWord',
+    component: OneWord,
+    meta: {
+      title: '一言',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/entertainment/fortune',
+    name: 'Fortune',
+    component: Fortune,
+    meta: {
+      title: '运势',
       requiresAuth: true,
     },
   },
@@ -90,7 +182,16 @@ const routes = [
     },
   },
   {
-    path: '/category/quiz',
+    path: '/category/utility',
+    name: 'Utility',
+    component: Utility,
+    meta: {
+      title: '实用功能类',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/entertainment/javascript-quiz',
     name: 'Quiz',
     component: Quiz,
     meta: {
@@ -145,11 +246,16 @@ const routes = [
       requiresAuth: true,
     },
   },
-  // 404路由
-  {
-    path: '/:pathMatch(.*)*',
-    redirect: '/',
+// 404路由 - 捕获所有未定义的路径
+{
+  path: '/:pathMatch(.*)*',
+  name: 'Error404',
+  component: Error,  // 或者使用其他现有的组件作为错误页面
+  meta: {
+    title: '404 页面不存在',
+    requiresAuth: false,
   },
+},
 ];
 
 // 创建路由实例
