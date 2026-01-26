@@ -40,7 +40,7 @@ const isNavBarVisible = computed(() => {
 .router-view-container {
   flex: 1;
   overflow-y: auto;
-  padding-top: 50px; /* 为顶部导航栏留出空间 */
+  /* padding-top: 50px; 为顶部导航栏留出空间 */
 }
 
 /* 导航栏隐藏时移除顶部padding */

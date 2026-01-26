@@ -52,7 +52,7 @@ service.interceptors.request.use(
     const token = getToken();
     
     // 检查请求是否需要身份验证（排除登录和注册接口）
-    const isAuthRequired = !config.url?.includes('/login') && !config.url?.includes('/register');
+    const isAuthRequired = !config.url?.includes('/login') && !config.url?.includes('/register')&&!config.url?.includes('/sendVerifyCode');
     
     if (isAuthRequired) {
       if (token) {

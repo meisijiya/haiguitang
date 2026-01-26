@@ -3,6 +3,7 @@ export interface UserRegisterRequest {
   name: string;
   email: string;
   password: string;
+  verifyCode: string;
 }
 
 // 用户登录请求接口

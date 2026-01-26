@@ -35,8 +35,8 @@ const goBack = () => {
   <header class="page-header">
     <!-- 返回按钮 -->
     <div v-if="showBack" class="back-button" @click="goBack">
-      <!-- <van-icon name="arrow-left" size="20" /> -->
-       🔙
+      <van-icon name="arrow-left" size="20" />
+       
     </div>
     <div v-else class="placeholder"></div>
     
@@ -70,7 +70,7 @@ const goBack = () => {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background-color: #f5f5f5;
+  /* background-color: #f5f5f5; */
   cursor: pointer;
   transition: all 0.3s ease;
 }

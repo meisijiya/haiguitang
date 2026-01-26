@@ -9,13 +9,27 @@ const Category = () => import('../views/Category.vue');
 const Periodic = () => import('../views/category/Periodic.vue');
 const SixtySeconds = () => import('../views/category/Periodic/60s.vue');
 const AiNews = () => import('../views/category/Periodic/AiNews.vue');
+const BingWallpaper = () => import('../views/category/Periodic/BingWallpaper.vue');
+const ExchangeRate = () => import('../views/category/Periodic/ExchangeRate.vue');
+const HistoryToday = () => import('../views/category/Periodic/HistoryToday.vue');
+const EpicGames = () => import('../views/category/Periodic/EpicGames.vue');
 const Utility = () => import('../views/category/Utility.vue');
 const GoldPrice = () => import('../views/category/Utility/GoldPrice.vue');
 const GasPrice = () => import('../views/category/Utility/GasPrice.vue');
 const Weather = () => import('../views/category/Utility/Weather.vue');
+const Forecast = () => import('../views/category/Utility/Forecast.vue');
+const Moyu = () => import('../views/category/Utility/Moyu.vue');
+const Lyric = () => import('../views/category/Utility/Lyric.vue');
 const Hot = () => import('../views/category/Hot.vue');
+const Whois = () => import('../views/category/Utility/Whois.vue');
+const Qrcode = () => import('../views/category/Utility/Qrcode.vue');
+const Baike = () => import('../views/category/Utility/Baike.vue');
+const Translate = () => import('../views/category/Utility/Translate.vue');
 const DouyinHot = () => import('../views/category/Hot/DouyinHot.vue');
 const XiaohongshuHot = () => import('../views/category/Hot/XiaohongshuHot.vue');
+const BilibiliHot = () => import('../views/category/Hot/BilibiliHot.vue');
+const QuarkHot = () => import('../views/category/Hot/QuarkHot.vue');
+const Health = () => import('../views/category/Utility/Health.vue');
 const Entertainment = () => import('../views/category/Entertainment.vue');
 const RandomMusic = () => import('../views/category/Entertainment/RandomMusic.vue');
 const OneWord = () => import('../views/category/Entertainment/OneWord.vue');
@@ -92,6 +106,42 @@ const routes = [
     },
   },
   {
+    path: '/category/periodic/bing-wallpaper',
+    name: 'BingWallpaper',
+    component: BingWallpaper,
+    meta: {
+      title: '必应每日壁纸',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/periodic/exchange-rate',
+    name: 'ExchangeRate',
+    component: ExchangeRate,
+    meta: {
+      title: '当日货币汇率',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/periodic/history-today',
+    name: 'HistoryToday',
+    component: HistoryToday,
+    meta: {
+      title: '历史上的今天',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/periodic/epic-games',
+    name: 'EpicGames',
+    component: EpicGames,
+    meta: {
+      title: 'Epic Games 游戏',
+      requiresAuth: true,
+    },
+  },
+  {
     path: '/category/utility/gold-price',
     name: 'GoldPrice',
     component: GoldPrice,
@@ -119,20 +169,74 @@ const routes = [
     },
   },
   {
-    path: '/category/hot/douyin',
-    name: 'DouyinHot',
-    component: DouyinHot,
+    path: '/category/utility/forecast',
+    name: 'Forecast',
+    component: Forecast,
     meta: {
-      title: '抖音热搜',
+      title: '天气预报',
       requiresAuth: true,
     },
   },
   {
-    path: '/category/hot/xiaohongshu',
-    name: 'XiaohongshuHot',
-    component: XiaohongshuHot,
+    path: '/category/utility/moyu',
+    name: 'Moyu',
+    component: Moyu,
     meta: {
-      title: '小红书热点',
+      title: '摸鱼时间',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/utility/lyric',
+    name: 'Lyric',
+    component: Lyric,
+    meta: {
+      title: '歌词搜索',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/utility/whois',
+    name: 'Whois',
+    component: Whois,
+    meta: {
+      title: 'Whois查询',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/utility/qrcode',
+    name: 'Qrcode',
+    component: Qrcode,
+    meta: {
+      title: '二维码生成',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/utility/baike',
+    name: 'Baike',
+    component: Baike,
+    meta: {
+      title: '百度百科词条',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/utility/translate',
+    name: 'Translate',
+    component: Translate,
+    meta: {
+      title: '在线翻译',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/utility/health',
+    name: 'Health',
+    component: Health,
+    meta: {
+      title: '身体健康分析',
       requiresAuth: true,
     },
   },
@@ -196,6 +300,42 @@ const routes = [
     component: Quiz,
     meta: {
       title: 'JavaScript趣味答题',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/hot/douyin',
+    name: 'DouyinHot',
+    component: DouyinHot,
+    meta: {
+      title: '抖音热搜',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/hot/xiaohongshu',
+    name: 'XiaohongshuHot',
+    component: XiaohongshuHot,
+    meta: {
+      title: '小红书热搜',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/hot/bilibili',
+    name: 'BilibiliHot',
+    component: BilibiliHot,
+    meta: {
+      title: '哔哩哔哩热搜',
+      requiresAuth: true,
+    },
+  },
+  {
+    path: '/category/hot/quark',
+    name: 'QuarkHot',
+    component: QuarkHot,
+    meta: {
+      title: '夸克热点',
       requiresAuth: true,
     },
   },

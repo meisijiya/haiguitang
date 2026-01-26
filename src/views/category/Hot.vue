@@ -72,6 +72,14 @@ const handleFeatureClick = async (feature: FeatureItem) => {
         // 小红书热点
         router.push('/category/hot/xiaohongshu');
         break;
+      case 3:
+        // 哔哩哔哩热搜
+        router.push('/category/hot/bilibili');
+        break;
+      case 4:
+        // 夸克热点
+        router.push('/category/hot/quark');
+        break;
       default:
         // 其他功能：调用API获取数据
         const response = await request.get<any>(feature.apiPath);

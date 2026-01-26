@@ -99,30 +99,30 @@ const features = ref<FeatureItem[]>([
     description: '多语言在线翻译',
     apiPath: '/v2/translate'
   },
-  {
-    id: 11,
-    title: '公网 IP 地址',
-    icon: '🌍',
-    color: '#2E8B57',
-    description: '查询本机公网IP',
-    apiPath: '/v2/ip'
-  },
-  {
-    id: 12,
-    title: '链接 OG 信息',
-    icon: '🔗',
-    color: '#FF69B4',
-    description: '获取链接的OG信息',
-    apiPath: '/v2/og-info'
-  },
-  {
-    id: 13,
-    title: '哈希/解压/压缩',
-    icon: '📦',
-    color: '#708090',
-    description: '文件哈希计算与压缩解压',
-    apiPath: '/v2/hash-compress'
-  },
+  // {
+  //   id: 11,
+  //   title: '公网 IP 地址',
+  //   icon: '🌍',
+  //   color: '#2E8B57',
+  //   description: '查询本机公网IP',
+  //   apiPath: '/v2/ip'
+  // },
+  // {
+  //   id: 12,
+  //   title: '链接 OG 信息',
+  //   icon: '🔗',
+  //   color: '#FF69B4',
+  //   description: '获取链接的OG信息',
+  //   apiPath: '/v2/og-info'
+  // },
+  // {
+  //   id: 13,
+  //   title: '哈希/解压/压缩',
+  //   icon: '📦',
+  //   color: '#708090',
+  //   description: '文件哈希计算与压缩解压',
+  //   apiPath: '/v2/hash-compress'
+  // },
   {
     id: 14,
     title: '身体健康分析',
@@ -131,46 +131,46 @@ const features = ref<FeatureItem[]>([
     description: '基于身高体重的健康分析',
     apiPath: '/v2/health-analysis'
   },
-  {
-    id: 15,
-    title: '密码生成器',
-    icon: '🔐',
-    color: '#6A5ACD',
-    description: '生成安全密码',
-    apiPath: '/v2/password/generate'
-  },
-  {
-    id: 16,
-    title: '密码强度检测',
-    icon: '🛡️',
-    color: '#FF6347',
-    description: '检测密码强度',
-    apiPath: '/v2/password/check'
-  },
-  {
-    id: 17,
-    title: '随机颜色/颜色转换',
-    icon: '🎨',
-    color: '#FF69B4',
-    description: '生成随机颜色或转换颜色格式',
-    apiPath: '/v2/color'
-  },
-  {
-    id: 18,
-    title: '配色方案/色彩搭配',
-    icon: '🌈',
-    color: '#9370DB',
-    description: '生成配色方案',
-    apiPath: '/v2/color/scheme'
-  },
-  {
-    id: 19,
-    title: '农历信息',
-    icon: '📅',
-    color: '#DAA520',
-    description: '查询农历信息',
-    apiPath: '/v2/lunar'
-  }
+  // {
+  //   id: 15,
+  //   title: '密码生成器',
+  //   icon: '🔐',
+  //   color: '#6A5ACD',
+  //   description: '生成安全密码',
+  //   apiPath: '/v2/password/generate'
+  // },
+  // {
+  //   id: 16,
+  //   title: '密码强度检测',
+  //   icon: '🛡️',
+  //   color: '#FF6347',
+  //   description: '检测密码强度',
+  //   apiPath: '/v2/password/check'
+  // },
+  // {
+  //   id: 17,
+  //   title: '随机颜色/颜色转换',
+  //   icon: '🎨',
+  //   color: '#FF69B4',
+  //   description: '生成随机颜色或转换颜色格式',
+  //   apiPath: '/v2/color'
+  // },
+  // {
+  //   id: 18,
+  //   title: '配色方案/色彩搭配',
+  //   icon: '🌈',
+  //   color: '#9370DB',
+  //   description: '生成配色方案',
+  //   apiPath: '/v2/color/scheme'
+  // },
+  // {
+  //   id: 19,
+  //   title: '农历信息',
+  //   icon: '📅',
+  //   color: '#DAA520',
+  //   description: '查询农历信息',
+  //   apiPath: '/v2/lunar'
+  // }
 ])
 
 // 处理功能项点击
@@ -195,6 +195,38 @@ const handleFeatureClick = async (feature: FeatureItem) => {
       case 3:
         // 实时天气
         router.push('/category/utility/weather');
+        break;
+      case 4:
+        // 天气预报
+        router.push('/category/utility/forecast');
+        break;
+      case 5:
+        // 摸鱼日报
+        router.push('/category/utility/moyu');
+        break;
+      case 6:
+        // 歌词搜索
+        router.push('/category/utility/lyric');
+        break;
+      case 7:
+        // Whois查询
+        router.push('/category/utility/whois');
+        break;
+      case 8:
+        // 生成二维码
+        router.push('/category/utility/qrcode');
+        break;
+      case 9:
+        // 百度百科词条
+        router.push('/category/utility/baike');
+        break;
+      case 10:
+        // 在线翻译
+        router.push('/category/utility/translate');
+        break;
+      case 14:
+        // 身体健康分析
+        router.push('/category/utility/health');
         break;
       default:
         // 其他功能：调用API获取数据
@@ -253,6 +285,7 @@ const handleFeatureClick = async (feature: FeatureItem) => {
 
 <style scoped>
 .utility-container {
+  padding-bottom: 60px;
   position: fixed;
   top: 0;
   left: 0;

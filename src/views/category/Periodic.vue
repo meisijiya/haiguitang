@@ -79,29 +79,45 @@ const handleFeatureClick = async (feature: FeatureItem) => {
     })
     
     // 根据功能ID跳转到对应页面
-    switch (feature.id) {
-      case 1:
-        // 每天 60 秒读懂世界
-        router.push('/category/periodic/60s');
-        break;
-      case 2:
-        // AI 资讯快报
-        router.push('/category/periodic/ai-news');
-        break;
-      default:
-        // 其他功能：调用API获取数据
-        const response = await request.get<any>(feature.apiPath, {}, 'https://60s.viki.moe');
-        
-        // 这里可以根据不同功能的响应格式进行处理
-        console.log(`${feature.title} 响应:`, response);
-        
-        // 显示获取成功提示
-        showToast({
-          message: `获取 ${feature.title} 成功`,
-          type: 'success',
-          duration: 1500
-        });
-    }
+  switch (feature.id) {
+    case 1:
+      // 每天 60 秒读懂世界
+      router.push('/category/periodic/60s');
+      break;
+    case 2:
+      // AI 资讯快报
+      router.push('/category/periodic/ai-news');
+      break;
+    case 3:
+      // 必应每日壁纸
+      router.push('/category/periodic/bing-wallpaper');
+      break;
+    case 4:
+      // 当日货币汇率
+      router.push('/category/periodic/exchange-rate');
+      break;
+    case 5:
+      // 历史上的今天
+      router.push('/category/periodic/history-today');
+      break;
+    case 6:
+      // Epic Games 游戏
+      router.push('/category/periodic/epic-games');
+      break;
+    default:
+      // 其他功能：调用API获取数据
+      const response = await request.get<any>(feature.apiPath, {}, 'https://60s.viki.moe');
+      
+      // 这里可以根据不同功能的响应格式进行处理
+      console.log(`${feature.title} 响应:`, response);
+      
+      // 显示获取成功提示
+      showToast({
+        message: `获取 ${feature.title} 成功`,
+        type: 'success',
+        duration: 1500
+      });
+  }
   } catch (error) {
     console.error(`获取 ${feature.title} 失败:`, error);
     showToast({
@@ -200,6 +216,7 @@ const handleFeatureClick = async (feature: FeatureItem) => {
   flex: 1;
   overflow-y: auto;
   padding: 20px;
+  padding-bottom: 60px;
   display: flex;
   flex-direction: column;
   gap: 16px;

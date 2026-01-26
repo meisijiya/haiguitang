@@ -4,43 +4,135 @@ import { showToast } from 'vant'
 import { request } from '../../../utils/axios'
 import PageHeader from '../../../components/PageHeader.vue'
 
-const loading = ref(true)
-const douyinData = ref<any[]>([])
-const error = ref<string>('')
+// 定义请求参数类型
+export interface ApifoxModel {
+  /**
+   * 编码方式，支持 text/json/markdown
+   */
+  encoding?: string;
+  [property: string]: any;
+}
 
-// 获取抖音热搜数据
+// 定义响应数据类型
+export interface ResponseModel {
+  code: number;
+  data: Datum[];
+  message: string;
+  [property: string]: any;
+}
+
+export interface Datum {
+  /**
+   * 热搜激活时间字符串
+   */
+  active_time: string;
+  /**
+   * 热搜激活时间戳（13 位）
+   */
+  active_time_at: number;
+  /**
+   * 封面图 URL
+   */
+  cover: string;
+  /**
+   * 事件发生时间字符串
+   */
+  event_time: string;
+  /**
+   * 事件发生时间戳（13 位）
+   */
+  event_time_at: number;
+  /**
+   * 热度
+   */
+  hot_value: number;
+  /**
+   * 详情链接（抖音搜索）
+   */
+  link: string;
+  /**
+   * 标题
+   */
+  title: string;
+  [property: string]: any;
+}
+
+// 加载状态
+const loading = ref(true)
+// 热搜数据
+const hotSearchData = ref<Datum[]>([])
+// 错误信息
+const error = ref<string>('')
+// 内容加载完成状态（用于动画效果）
+const isContentLoaded = ref(false)
+
+/**
+ * 获取抖音热搜数据
+ */
 const fetchDouyinHot = async () => {
   try {
     loading.value = true
     error.value = ''
+    isContentLoaded.value = false
     
-    const response = await request.get<any>('/v2/hot/douyin')
+    // 构建请求参数
+    const params = {
+      encoding: 'json'
+    }
+    
+    // 发送请求
+    const response = await request.get<ResponseModel>(
+      '/v2/douyin',
+      { params },
+      'https://60s.viki.moe'
+    )
     
     if (response.code === 200) {
-      douyinData.value = response.data
+      hotSearchData.value = response.data
+      // 延迟设置内容加载完成状态，以显示动画效果
+      setTimeout(() => {
+        isContentLoaded.value = true
+      }, 100)
     } else {
-      error.value = '获取数据失败'
+      error.value = response.message || '获取热搜数据失败'
       showToast({
-        message: '获取数据失败',
-        type: 'fail'
+        message: error.value,
+        type: 'fail',
+        duration: 1500
       })
     }
-  } catch (err) {
+  } catch (err: any) {
     console.error('获取抖音热搜失败:', err)
-    error.value = '网络错误，请稍后重试'
+    error.value = err.message || '网络错误，请稍后重试'
     showToast({
-      message: '网络错误，请稍后重试',
-      type: 'fail'
+      message: error.value,
+      type: 'fail',
+      duration: 1500
     })
   } finally {
     loading.value = false
   }
 }
 
+/**
+ * 打开热搜链接
+ */
+const openHotLink = (link: string) => {
+  window.open(link, '_blank')
+}
+
+/**
+ * 打开原文链接
+ */
+const openSourceLink = () => {
+  window.open('https://60s.viki.moe', '_blank')
+}
+
 // 页面加载时获取数据
 onMounted(() => {
   fetchDouyinHot()
 })
+
 </script>
 
 <template>
@@ -53,7 +145,7 @@ onMounted(() => {
       <!-- 加载状态 -->
       <div v-if="loading" class="loading-state">
         <van-loading type="spinner" color="#1989fa" />
-        <p>正在加载抖音热搜...</p>
+        <p>正在加载热搜数据...</p>
       </div>
       
       <!-- 错误状态 -->
@@ -64,32 +156,70 @@ onMounted(() => {
       </div>
       
       <!-- 数据展示 -->
-      <div v-else-if="douyinData.length > 0" class="hot-list">
-        <div 
-          v-for="(item, index) in douyinData" 
-          :key="index" 
-          class="hot-item"
-        > :class="{
-            'hot-item-top': index < 3,
-            'hot-item-normal': index >= 3
-          }"
-        >
-          <div class="hot-rank" :class="{
-            'rank-top': index < 3
-          }">
-            {{ index + 1 }}
-          </div>
-          <div class="hot-content">
-            <div class="hot-title">{{ item.title }}</div>
-            <div class="hot-hotness">{{ item.hotness }}</div>
+      <div v-else-if="hotSearchData.length > 0" class="hot-content">
+        <!-- 热搜列表 -->
+        <div class="section hot-list-section" :class="{ 'fade-in': isContentLoaded }">
+          <div class="hot-list">
+            <div 
+              v-for="(item, index) in hotSearchData" 
+              :key="index"
+              class="hot-item"
+              :class="{
+                'top-3': index < 3,
+                'fade-in': isContentLoaded
+              }"
+              :style="{ animationDelay: `${index * 0.1}s` }"
+            >
+              <!-- 排名 -->
+              <div class="hot-rank">
+                <span :class="{
+                  'rank-top': index < 3,
+                  'rank-normal': index >= 3
+                }">
+                  {{ index + 1 }}
+                </span>
+              </div>
+              
+              <!-- 封面图 -->
+              <div v-if="item.cover" class="hot-cover">
+                <img :src="item.cover" :alt="item.title" class="cover-image" />
+              </div>
+              
+              <!-- 热搜信息 -->
+              <div class="hot-info">
+                <h3 class="hot-title">{{ item.title }}</h3>
+                <div class="hot-meta">
+                  <div class="hot-value">
+                    <van-icon name="fire-o" color="#ff4d4f" size="14" />
+                    <span>{{ item.hot_value.toLocaleString() }}</span>
+                  </div>
+                  <div class="hot-time">
+                    <span>{{ item.event_time }}</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- 操作按钮 -->
+              <div class="hot-actions">
+                <van-button
+                  type="default"
+                  size="small"
+                  @click="openHotLink(item.link)"
+                  class="action-button"
+                >
+                  查看
+                </van-button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-      
-      <!-- 空数据状态 -->
-      <div v-else class="empty-state">
-        <van-icon name="info-o" size="48" color="#999" />
-        <p>暂无热搜数据</p>
+        
+        <!-- 原文跳转 -->
+        <div class="source-link" :class="{ 'fade-in': isContentLoaded }">
+          <van-button type="default" size="small" @click="openSourceLink">
+            查看原文
+          </van-button>
+        </div>
       </div>
     </main>
   </div>
@@ -105,46 +235,6 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   background-color: #f5f5f5;
-}
-
-/* 页面标题 */
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  background-color: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.back-button {
-  width: 40px;
-  height: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background-color: #f5f5f5;
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.back-button:hover {
-  background-color: #e0e0e0;
-}
-
-.page-header h1 {
-  font-size: 18px;
-  font-weight: 600;
-  color: #323233;
-  margin: 0;
-}
-
-.placeholder {
-  width: 40px;
 }
 
 /* 主内容区 */
@@ -179,6 +269,10 @@ onMounted(() => {
   height: 60vh;
   gap: 16px;
   text-align: center;
+  background-color: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .error-state p {
@@ -187,97 +281,169 @@ onMounted(() => {
   margin: 0;
 }
 
-/* 空数据状态 */
-.empty-state {
+/* 热搜内容 */
+.hot-content {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 60vh;
-  gap: 16px;
-  text-align: center;
+  gap: 20px;
 }
 
-.empty-state p {
-  font-size: 14px;
-  color: #646566;
-  margin: 0;
+/* 通用区块样式 */
+.section {
+  background-color: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease;
+}
+
+.section.fade-in {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* 热搜列表 */
 .hot-list {
-  background-color: white;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-/* 热搜项 */
 .hot-item {
   display: flex;
   align-items: center;
-  padding: 16px 20px;
-  border-bottom: 1px solid #f0f0f0;
+  gap: 16px;
+  padding: 16px;
+  background-color: #f8f8f8;
+  border-radius: 12px;
   transition: all 0.3s ease;
+  border-left: 4px solid transparent;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.6s ease forwards;
 }
 
-.hot-item:last-child {
-  border-bottom: none;
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .hot-item:hover {
-  background-color: #f9f9f9;
+  background-color: #f0f0f0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-/* 前三名热搜项 */
-.hot-item-top {
-  background-color: #fff0f0;
+.hot-item.top-3 {
+  border-left-color: #ff4d4f;
+  background-color: rgba(255, 77, 79, 0.05);
 }
 
 /* 排名 */
 .hot-rank {
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
+  flex-shrink: 0;
+  width: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
-  font-weight: 600;
-  margin-right: 16px;
-  flex-shrink: 0;
 }
 
-/* 前三名排名 */
 .rank-top {
-  background-color: #FE2C55;
-  color: white;
+  font-size: 18px;
+  font-weight: 700;
+  color: #ff4d4f;
 }
 
-/* 普通排名 */
-.hot-item-normal .hot-rank {
+.rank-normal {
+  font-size: 16px;
+  font-weight: 600;
+  color: #969799;
+}
+
+/* 封面图 */
+.hot-cover {
+  flex-shrink: 0;
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  overflow: hidden;
   background-color: #f0f0f0;
-  color: #646566;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* 热搜内容 */
-.hot-content {
+.cover-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 热搜信息 */
+.hot-info {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 
 .hot-title {
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 600;
   color: #323233;
+  margin: 0;
   line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.hot-hotness {
+.hot-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.hot-value {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #ff4d4f;
+  font-weight: 500;
+}
+
+.hot-time {
   font-size: 12px;
   color: #969799;
+}
+
+/* 操作按钮 */
+.hot-actions {
+  flex-shrink: 0;
+}
+
+.action-button {
+  min-width: 64px;
+}
+
+/* 原文跳转 */
+.source-link {
+  text-align: center;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s ease;
+}
+
+.source-link.fade-in {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* 适配移动端 */
@@ -286,12 +452,39 @@ onMounted(() => {
     padding: 16px;
   }
   
-  .hot-item {
-    padding: 14px 16px;
+  .section {
+    padding: 16px;
   }
   
-  .hot-title {
-    font-size: 15px;
+  .hot-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  
+  .hot-rank {
+    align-self: flex-start;
+  }
+  
+  .hot-cover {
+    align-self: flex-start;
+    width: 100%;
+    height: 120px;
+  }
+  
+  .hot-info {
+    width: 100%;
+  }
+  
+  .hot-actions {
+    align-self: flex-end;
+    margin-top: 8px;
+  }
+  
+  .hot-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
   }
 }
 </style>
