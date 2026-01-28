@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { request } from '../../utils/axios'
+import { addBrowseHistory } from '../../utils/browseHistory'
 import PageHeader from '../../components/PageHeader.vue'
 
 const router = useRouter()
@@ -82,26 +83,63 @@ const handleFeatureClick = async (feature: FeatureItem) => {
   switch (feature.id) {
     case 1:
       // 每天 60 秒读懂世界
+      // 记录浏览行为
+      addBrowseHistory({
+        url: '/category/periodic/60s',
+        title: feature.title,
+        description: feature.description,
+        icon: feature.icon
+      });
       router.push('/category/periodic/60s');
       break;
     case 2:
       // AI 资讯快报
+      addBrowseHistory({
+        url: '/category/periodic/ai-news',
+        title: feature.title,
+        description: feature.description,
+        icon: feature.icon
+      });
       router.push('/category/periodic/ai-news');
       break;
     case 3:
       // 必应每日壁纸
+      addBrowseHistory({
+        url: '/category/periodic/bing-wallpaper',
+        title: feature.title,
+        description: feature.description,
+        icon: feature.icon
+      });
       router.push('/category/periodic/bing-wallpaper');
       break;
     case 4:
       // 当日货币汇率
+      addBrowseHistory({
+        url: '/category/periodic/exchange-rate',
+        title: feature.title,
+        description: feature.description,
+        icon: feature.icon
+      });
       router.push('/category/periodic/exchange-rate');
       break;
     case 5:
       // 历史上的今天
+      addBrowseHistory({
+        url: '/category/periodic/history-today',
+        title: feature.title,
+        description: feature.description,
+        icon: feature.icon
+      });
       router.push('/category/periodic/history-today');
       break;
     case 6:
       // Epic Games 游戏
+      addBrowseHistory({
+        url: '/category/periodic/epic-games',
+        title: feature.title,
+        description: feature.description,
+        icon: feature.icon
+      });
       router.push('/category/periodic/epic-games');
       break;
     default:

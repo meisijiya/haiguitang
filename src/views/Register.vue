@@ -171,7 +171,7 @@ const validateEmail = (value: string) => {
 
 // 验证码验证函数
 const validateVerifyCode = (value: string) => {
-  const codeRegex = /^\d{6}$/;
+  const codeRegex = /^[a-zA-Z0-9]{6}$/;
   return codeRegex.test(value);
 };
 

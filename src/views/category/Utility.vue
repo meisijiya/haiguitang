@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
 import { request } from '../../utils/axios'
+import { addBrowseHistory } from '../../utils/browseHistory'
 import PageHeader from '../../components/PageHeader.vue'
 
 const router = useRouter()
@@ -186,46 +187,112 @@ const handleFeatureClick = async (feature: FeatureItem) => {
     switch (feature.id) {
       case 1:
         // 黄金价格
+        addBrowseHistory({
+          url: '/category/utility/gold-price',
+          title: feature.title,
+          description: feature.description,
+          icon: feature.icon
+        });
         router.push('/category/utility/gold-price');
         break;
       case 2:
         // 汽油价格
+        addBrowseHistory({
+          url: '/category/utility/gas-price',
+          title: feature.title,
+          description: feature.description,
+          icon: feature.icon
+        });
         router.push('/category/utility/gas-price');
         break;
       case 3:
         // 实时天气
+        addBrowseHistory({
+          url: '/category/utility/weather',
+          title: feature.title,
+          description: feature.description,
+          icon: feature.icon
+        });
         router.push('/category/utility/weather');
         break;
       case 4:
         // 天气预报
+        addBrowseHistory({
+          url: '/category/utility/forecast',
+          title: feature.title,
+          description: feature.description,
+          icon: feature.icon
+        });
         router.push('/category/utility/forecast');
         break;
       case 5:
         // 摸鱼日报
+        addBrowseHistory({
+          url: '/category/utility/moyu',
+          title: feature.title,
+          description: feature.description,
+          icon: feature.icon
+        });
         router.push('/category/utility/moyu');
         break;
       case 6:
         // 歌词搜索
+        addBrowseHistory({
+          url: '/category/utility/lyric',
+          title: feature.title,
+          description: feature.description,
+          icon: feature.icon
+        });
         router.push('/category/utility/lyric');
         break;
       case 7:
         // Whois查询
+        addBrowseHistory({
+          url: '/category/utility/whois',
+          title: feature.title,
+          description: feature.description,
+          icon: feature.icon
+        });
         router.push('/category/utility/whois');
         break;
       case 8:
         // 生成二维码
+        addBrowseHistory({
+          url: '/category/utility/qrcode',
+          title: feature.title,
+          description: feature.description,
+          icon: feature.icon
+        });
         router.push('/category/utility/qrcode');
         break;
       case 9:
         // 百度百科词条
+        addBrowseHistory({
+          url: '/category/utility/baike',
+          title: feature.title,
+          description: feature.description,
+          icon: feature.icon
+        });
         router.push('/category/utility/baike');
         break;
       case 10:
         // 在线翻译
+        addBrowseHistory({
+          url: '/category/utility/translate',
+          title: feature.title,
+          description: feature.description,
+          icon: feature.icon
+        });
         router.push('/category/utility/translate');
         break;
       case 14:
         // 身体健康分析
+        addBrowseHistory({
+          url: '/category/utility/health',
+          title: feature.title,
+          description: feature.description,
+          icon: feature.icon
+        });
         router.push('/category/utility/health');
         break;
       default:

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { showToast } from 'vant'
 import { request } from '../../../utils/axios'
 import PageHeader from '../../../components/PageHeader.vue'
 

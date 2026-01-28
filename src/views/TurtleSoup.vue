@@ -300,6 +300,9 @@ onMounted(() => {
     
     <!-- 聊天内容区域 -->
     <main class="chat-content" ref="chatContentRef">
+      <!-- 背景文字 -->
+      <div class="background-text">爱你💗老蛋🥚</div>
+      
       <div 
         v-for="message in messages" 
         :key="message.id"
@@ -451,6 +454,22 @@ onMounted(() => {
   padding: 40px 16px; 
   display: flex;
   flex-direction: column;
+  position: relative;
+}
+
+/* 背景文字样式 */
+.background-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 50px;
+  font-weight: bold;
+  color: rgba(247, 36, 36, 0.03);
+  z-index: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  user-select: none;
 }
 
 /* 聊天气泡样式 */
@@ -462,6 +481,7 @@ onMounted(() => {
   position: relative;
   font-size: 14px;
   line-height: 1.5;
+  z-index: 1;
 }
 
 .user-bubble {

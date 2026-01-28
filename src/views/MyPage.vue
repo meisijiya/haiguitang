@@ -344,7 +344,7 @@ onMounted(() => {
             <van-icon name="clock" color="#6bcb77" size="20px" />
           </div>
           <div class="stat-content">
-            <div class="stat-value">{{ turtleSoupStats.lastPlay }}</div>
+            <div class="stat-value" >{{ turtleSoupStats.lastPlay }}</div>
             <div class="stat-label">最近一次</div>
           </div>
         </div>
@@ -587,7 +587,8 @@ onMounted(() => {
 }
 
 .stat-value {
-  font-size: 20px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
   font-weight: 700;
   color: #2c3e50;
 }
@@ -676,16 +677,18 @@ onMounted(() => {
 }
 
 .history-item .history-title {
+  font-family: 'Courier New', Courier, monospace;
   font-size: 15px;
   font-weight: 600;
   color: #2c3e50;
   margin-bottom: 8px;
-  white-space: nowrap;
+  /* white-space: nowrap; */
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .history-time {
+  font-family: 'Courier New', Courier, monospace;
   display: flex;
   align-items: center;
   gap: 4px;

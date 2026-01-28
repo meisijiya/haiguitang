@@ -10,8 +10,8 @@ const getBaseURLWithOverride = (overrideBaseURL?: string): string => {
     console.log('Using override baseURL:', overrideBaseURL);
     return overrideBaseURL;
   }
-  
-  return  'http://localhost:8080/api'; // 可以替换为getBaseURL()
+
+  return  'http://42.193.183.187/api'; // 可以替换为getBaseURL()
 };
 // 创建axios实例
 const service = axios.create({

@@ -138,25 +138,6 @@ const openBaikeLink = () => {
 const openSourceLink = () => {
   window.open('https://60s.viki.moe', '_blank')
 }
-// 图片是否加载成功
-const imageLoaded = ref(true)
-/**
- * 处理图片加载错误
- */
-const handleImageError = (event: Event) => {
-  const target = event.target as HTMLImageElement
-  // 使用默认图片替代加载失败的图片
-  target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMikiIHN0cm9rZS13aWR0aD0iMiIgbGluZWNhcD0icm91bmQiIGxpbmVqb2luPSJyb3VuZCI+PGNpcmNsZSBjeD0iMTIiIGN5PSIxMiIgcj0iMTAiLz48cGF0aCBkPSJNOCwxMmEyLDIsMCwxLDEsNCwwLDIsMiwwLDEsMSwtNCwwWiIvPjwvc3ZnPg=='
-  target.alt = '封面图片加载失败'
-  imageLoaded.value = false
-}
-
-/**
- * 处理图片加载成功
- */
-const handleImageLoad = () => {
-  imageLoaded.value = true
-}
 // 页面加载时初始化
 onMounted(() => {
   // 初始状态无需加载数据

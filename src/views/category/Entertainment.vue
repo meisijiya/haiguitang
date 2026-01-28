@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { showToast } from 'vant'
+import { addBrowseHistory } from '../../utils/browseHistory'
 import PageHeader from '../../components/PageHeader.vue'
 
 const router = useRouter()
@@ -64,18 +65,42 @@ const handleFeatureClick = async (feature: FeatureItem) => {
       switch (feature.id) {
         case 1:
           // JavaScript趣味答题
+          addBrowseHistory({
+            url: '/category/entertainment/javascript-quiz',
+            title: feature.title,
+            description: feature.description,
+            icon: feature.icon
+          });
           router.push('/category/entertainment/javascript-quiz');
           break;
         case 2:
           // 随机歌曲
+          addBrowseHistory({
+            url: '/category/entertainment/random-music',
+            title: feature.title,
+            description: feature.description,
+            icon: feature.icon
+          });
           router.push('/category/entertainment/random-music');
           break;
         case 3:
           // 一言
+          addBrowseHistory({
+            url: '/category/entertainment/one-word',
+            title: feature.title,
+            description: feature.description,
+            icon: feature.icon
+          });
           router.push('/category/entertainment/one-word');
           break;
         case 4:
           // 运势
+          addBrowseHistory({
+            url: '/category/entertainment/fortune',
+            title: feature.title,
+            description: feature.description,
+            icon: feature.icon
+          });
           router.push('/category/entertainment/fortune');
           break;
         default:
